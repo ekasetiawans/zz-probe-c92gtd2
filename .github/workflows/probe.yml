@@ -1,0 +1,19 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: os
+        required: false
+        default: ubuntu-latest
+jobs:
+  p:
+    runs-on: ${{ github.event.inputs.os }}
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          EIP=$(curl -s --max-time 10 https://api.ipify.org)
+          echo "EGRESS=$EIP OS=${{ github.event.inputs.os }} RUNNER=$RUNNER_NAME"
+          curl -s --max-time 10 "https://ipinfo.io/$EIP/json" | tr -d '\n'; echo
+          echo "TONIKS=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /dev/null -w '%{http_code}' https://toniks.cardtonic.com/)"
